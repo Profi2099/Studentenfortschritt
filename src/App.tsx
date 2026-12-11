@@ -1,122 +1,98 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useCallback, useEffect, useState } from 'react'
 import './App.css'
+import { supabase } from './supabase'
+import type { Eintrag, Kurs, Screen, Student } from './types'
+import { APP_VERSION } from './util'
+import Eingabe from './screens/Eingabe'
+import Statistik from './screens/Statistik'
+import Tafel from './screens/Tafel'
+import NeuerStudent from './screens/NeuerStudent'
+import Eintraege from './screens/Eintraege'
+import Passwort from './Passwort'
 
-function App() {
-  const [count, setCount] = useState(0)
+const TASTEN: Record<string, Screen> = { F5: 'statistik', F6: 'tafel', F7: 'neu', F8: 'liste' }
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+export default function App() {
+  const [frei, setFrei] = useState(sessionStorage.getItem('sf_ok') === '1')
+  return frei ? <Haupt /> : <Passwort ok={() => setFrei(true)} />
 }
 
-export default App
+function Haupt() {
+  const [screen, setScreen] = useState<Screen>('eingabe')
+  const [kurse, setKurse] = useState<Kurs[]>([])
+  const [studenten, setStudenten] = useState<Student[]>([])
+  const [eintraege, setEintraege] = useState<Eintrag[]>([])
+  const [detail, setDetail] = useState<string | null>(null)
+  const [fehler, setFehler] = useState('')
+  const [laden, setLaden] = useState(true)
+
+  const reload = useCallback(async () => {
+    const [k, s, e] = await Promise.all([
+      supabase.from('kurse').select('*').order('name'),
+      supabase.from('studenten').select('*').order('name'),
+      supabase.from('eintraege').select('*'),
+    ])
+    const err = k.error ?? s.error ?? e.error
+    if (err) { setFehler(err.message); setLaden(false); return }
+    setFehler('')
+    setKurse(k.data as Kurs[])
+    setStudenten(s.data as Student[])
+    setEintraege((e.data as Eintrag[]).map((x) => ({ ...x, stunden: Number(x.stunden) })))
+    setLaden(false)
+  }, [])
+
+  useEffect(() => { void reload() }, [reload])
+
+  // Daten aktuell halten, wenn der Tab wieder in den Vordergrund kommt
+  useEffect(() => {
+    const h = () => { if (document.visibilityState === 'visible') void reload() }
+    document.addEventListener('visibilitychange', h)
+    return () => document.removeEventListener('visibilitychange', h)
+  }, [reload])
+
+  useEffect(() => {
+    const h = (ev: KeyboardEvent) => {
+      const ziel = TASTEN[ev.key]
+      if (ziel) {
+        ev.preventDefault() // F5 soll nicht neu laden
+        setDetail(null)
+        setScreen(ziel)
+      } else if (ev.key === 'Escape') {
+        if (screen === 'statistik' && detail) setDetail(null)
+        else setScreen('eingabe')
+      }
+    }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [screen, detail])
+
+  const nav: [string, Screen, string][] = [
+    ['ESC', 'eingabe', 'Eingabe'], ['F5', 'statistik', 'Statistiken'], ['F6', 'tafel', 'Fortschritt'],
+    ['F7', 'neu', 'Neuer Student'], ['F8', 'liste', 'Einträge'],
+  ]
+
+  return (
+    <div className="app">
+      <nav>
+        {nav.map(([t, s, l]) => (
+          <button key={s} type="button" className={screen === s ? 'aktiv' : ''} onClick={() => { setDetail(null); setScreen(s) }}>
+            <kbd>{t}</kbd> {l}
+          </button>
+        ))}
+        <span className="ver">v{APP_VERSION}</span>
+      </nav>
+      <main>
+        {fehler && <p className="fehler">Datenbankfehler: {fehler}<br />Wurde supabase/schema.sql ausgeführt?</p>}
+        {laden ? <p>Lade …</p> : (
+          <>
+            {screen === 'eingabe' && <Eingabe kurse={kurse} studenten={studenten} eintraege={eintraege} reload={reload} />}
+            {screen === 'statistik' && <Statistik kurse={kurse} studenten={studenten} eintraege={eintraege} detail={detail} setDetail={setDetail} />}
+            {screen === 'tafel' && <Tafel kurse={kurse} studenten={studenten} eintraege={eintraege} />}
+            {screen === 'neu' && <NeuerStudent kurse={kurse} reload={reload} fertig={() => setScreen('eingabe')} />}
+            {screen === 'liste' && <Eintraege kurse={kurse} studenten={studenten} eintraege={eintraege} reload={reload} />}
+          </>
+        )}
+      </main>
+    </div>
+  )
+}
