@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { Eintrag, Kurs, Student } from '../types'
 import StatChart from '../StatChart'
 import { abschnittName, neuesterZuerst, proStunde, zahl } from '../util'
@@ -17,6 +18,20 @@ export default function Statistik({ kurse, studenten, eintraege, detail, setDeta
 
   const kursVon = (s: Student) => kurse.find((k) => k.id === s.kurs_id)
 
+  // Große Ansicht: mit ← → durch die Statistiken blättern (Reihenfolge wie die Kacheln)
+  const pos = mit.findIndex((s) => s.id === detail)
+  useEffect(() => {
+    if (pos < 0) return
+    const h = (ev: KeyboardEvent) => {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return
+      ev.preventDefault()
+      const schritt = ev.key === 'ArrowRight' ? 1 : -1
+      setDetail(mit[(pos + schritt + mit.length) % mit.length].id)
+    }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  })
+
   const gewaehlt = detail ? studenten.find((s) => s.id === detail) : null
   if (gewaehlt) {
     const meine = von(gewaehlt.id)
@@ -26,7 +41,7 @@ export default function Statistik({ kurse, studenten, eintraege, detail, setDeta
         <h1>{gewaehlt.name}</h1>
         <p className="sub">{kursName(gewaehlt)}{letzter && ` · Abschnitt ${abschnittName(kursVon(gewaehlt), letzter.abschnitt)}`}</p>
         <div className="chart-gross"><StatChart eintraege={meine} gross /></div>
-        <p className="hint">ESC – zurück zur Übersicht</p>
+        <p className="hint">← → blättern ({pos + 1} von {mit.length}) · ESC – zurück zur Übersicht</p>
       </div>
     )
   }

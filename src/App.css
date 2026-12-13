@@ -50,7 +50,7 @@ tbody tr:nth-child(even) { background: #eef2f9; }
 .tafel td.name small { display: block; color: #6b7893; }
 .tafel td { padding: 4px 3px; border-bottom: 1px solid #e2e8f4; }
 .tafel tbody tr:nth-child(even) { background: transparent; }
-.tafel td div { height: 28px; border-radius: 4px; }
+.tafel td:not(.name) div { height: 28px; border-radius: 4px; }
 .tafel td.ok div { background: #2e9e4f; }
 .tafel td.offen div { background: #d4d9e3; }
 .tafel td.zu div { background: transparent; }
@@ -68,3 +68,9 @@ button.rot { background: #b00020; color: #fff; }
 .liste input.datum { width: 150px; }
 .liste td:last-child { white-space: nowrap; }
 .bisher { background: #fff; border: 1px solid #d5dcec; border-radius: 6px; padding: 10px 14px; }
+.zeile { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+button.entf { background: transparent; color: #9aa5bd; padding: 2px 8px; font-size: 14px; }
+button.entf:hover { background: #b00020; color: #fff; }
+.frage { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 13px; }
+.frage button { padding: 4px 10px; font-size: 13px; }
+.tafel td.name.leer { font-weight: 400; }
