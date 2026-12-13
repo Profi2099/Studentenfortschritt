@@ -1,6 +1,6 @@
 import type { Eintrag, Kurs, Student } from '../types'
 import StatChart from '../StatChart'
-import { neuesterZuerst, proStunde, roman, zahl } from '../util'
+import { abschnittName, neuesterZuerst, proStunde, zahl } from '../util'
 
 interface Props {
   kurse: Kurs[]
@@ -15,6 +15,8 @@ export default function Statistik({ kurse, studenten, eintraege, detail, setDeta
   const von = (id: string) => eintraege.filter((e) => e.student_id === id)
   const kursName = (s: Student) => kurse.find((k) => k.id === s.kurs_id)?.name ?? ''
 
+  const kursVon = (s: Student) => kurse.find((k) => k.id === s.kurs_id)
+
   const gewaehlt = detail ? studenten.find((s) => s.id === detail) : null
   if (gewaehlt) {
     const meine = von(gewaehlt.id)
@@ -22,7 +24,7 @@ export default function Statistik({ kurse, studenten, eintraege, detail, setDeta
     return (
       <div className="gross-stat">
         <h1>{gewaehlt.name}</h1>
-        <p className="sub">{kursName(gewaehlt)}{letzter && ` · Abschnitt ${roman(letzter.abschnitt)}`}</p>
+        <p className="sub">{kursName(gewaehlt)}{letzter && ` · Abschnitt ${abschnittName(kursVon(gewaehlt), letzter.abschnitt)}`}</p>
         <div className="chart-gross"><StatChart eintraege={meine} gross /></div>
         <p className="hint">ESC – zurück zur Übersicht</p>
       </div>
@@ -41,7 +43,7 @@ export default function Statistik({ kurse, studenten, eintraege, detail, setDeta
             <button key={s.id} type="button" className="kachel" onClick={() => setDetail(s.id)}>
               <div className="kopf">
                 <b>{s.name}</b>
-                <span>{kursName(s)} · {roman(letzter.abschnitt)} · {zahl(proStunde(letzter))} P/h</span>
+                <span>{kursName(s)} · {abschnittName(kursVon(s), letzter.abschnitt)} · {zahl(proStunde(letzter))} P/h</span>
               </div>
               <div className="chart-klein"><StatChart eintraege={meine} /></div>
             </button>

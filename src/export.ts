@@ -1,6 +1,6 @@
 import XLSX from 'xlsx-js-style'
 import type { Eintrag, Kurs, Student } from './types'
-import { datumLang, neuesterZuerst, roman } from './util'
+import { abschnittName, datumLang, neuesterZuerst } from './util'
 
 const rahmen = {
   top: { style: 'thin', color: { rgb: 'BBBBBB' } },
@@ -15,7 +15,7 @@ export function exportEintraege(kurse: Kurs[], studenten: Student[], eintraege: 
     const s = studenten.find((x) => x.id === e.student_id)
     const k = kurse.find((x) => x.id === s?.kurs_id)
     return [datumLang(e.datum), s?.name ?? '', k?.name ?? '', e.stunden, e.punkte,
-      e.stunden > 0 ? Math.round((e.punkte / e.stunden) * 10) / 10 : 0, roman(e.abschnitt)]
+      e.stunden > 0 ? Math.round((e.punkte / e.stunden) * 10) / 10 : 0, abschnittName(k, e.abschnitt)]
   })
   const ws = XLSX.utils.aoa_to_sheet([kopf, ...zeilen])
   const zahlSpalten = [3, 4, 5]

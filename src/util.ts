@@ -1,6 +1,6 @@
-import type { Eintrag } from './types'
+import type { Eintrag, Kurs, Student } from './types'
 
-export const APP_VERSION = '1.1.0'
+export const APP_VERSION = '1.2.0'
 
 const ROMAN: [number, string][] = [
   [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
@@ -61,4 +61,16 @@ export function stundenProWoche(eintraege: Eintrag[]): number {
   const spanne = Math.max(...tage) - Math.min(...tage) + 1
   const wochen = Math.max(1, spanne / 7)
   return eintraege.reduce((s, e) => s + e.stunden, 0) / wochen
+}
+
+/** Name des Abschnitts n (1-basiert) im Kurs; ohne eigene Namen römisch */
+export function abschnittName(kurs: Kurs | undefined, n: number): string {
+  if (n <= 0) return '–'
+  return kurs?.abschnitte?.[n - 1] ?? roman(n)
+}
+
+/** Aktueller Abschnitt: letzter Eintrag, sonst der übernommene Stand (0 = noch keiner) */
+export function aktuellerAbschnitt(student: Student, eintraege: Eintrag[]): number {
+  const letzter = eintraege.filter((e) => e.student_id === student.id).sort(neuesterZuerst)[0]
+  return letzter?.abschnitt ?? student.start_abschnitt ?? 0
 }

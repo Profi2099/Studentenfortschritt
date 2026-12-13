@@ -57,3 +57,7 @@ tbody tr:nth-child(even) { background: #eef2f9; }
 .passwort { max-width: 360px; margin: 20vh auto 0; text-align: center; }
 .tafel { table-layout: fixed; }
 .tafel th.name, .tafel td.name { width: 240px; }
+.tafel th { overflow-wrap: anywhere; font-size: 12px; }
+.tafel td.aktuell div { background: #f2b632; }
+.tafel + h2, section + section h2 { margin-top: 28px; }
+.liste select { width: 110px; font-size: 15px; padding: 4px; }

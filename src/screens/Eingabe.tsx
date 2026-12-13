@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Eintrag, Kurs, Student } from '../types'
 import { supabase } from '../supabase'
 import StatChart from '../StatChart'
-import { heute, neuesterZuerst, proStunde, roman, stundenProWoche, zahl } from '../util'
+import { abschnittName, aktuellerAbschnitt, heute, neuesterZuerst, proStunde, stundenProWoche, zahl } from '../util'
 
 interface Props {
   kurse: Kurs[]
@@ -57,8 +57,7 @@ export default function Eingabe({ kurse, studenten, eintraege, reload }: Props) 
 
   function waehle(s: Student) {
     setStudent(s)
-    const letzter = [...eintraege.filter((e) => e.student_id === s.id)].sort(neuesterZuerst)[0]
-    setAbschnitt(String(letzter?.abschnitt ?? 1))
+    setAbschnitt(String(aktuellerAbschnitt(s, eintraege) || 1))
     setTimeout(() => stundenRef.current?.focus(), 0)
   }
 
@@ -99,7 +98,7 @@ export default function Eingabe({ kurse, studenten, eintraege, reload }: Props) 
         <h1>{student.name}</h1>
         <p className="sub">{kurs?.name}</p>
         <div className="kpis">
-          <div><span>Abschnitt</span><b>{roman(letzter.abschnitt)}</b></div>
+          <div><span>Abschnitt</span><b>{abschnittName(kurs, letzter.abschnitt)}</b></div>
           <div><span>Punkte heute</span><b>{zahl(letzter.punkte, 0)}</b></div>
           <div><span>Punkte / Stunde</span><b>{zahl(proStunde(letzter))}</b></div>
           <div><span>Gesamt</span><b>{zahl(summe, 0)}</b></div>
@@ -146,8 +145,12 @@ export default function Eingabe({ kurse, studenten, eintraege, reload }: Props) 
           <label>Studentenpunkte
             <input inputMode="numeric" value={punkte} onChange={(e) => setPunkte(e.target.value)} />
           </label>
-          <label>Abschnitt {abschnitt && Number(abschnitt) >= 1 ? `(${roman(Number(abschnitt))})` : ''}
-            <input inputMode="numeric" value={abschnitt} onChange={(e) => setAbschnitt(e.target.value)} />
+          <label>Abschnitt
+            <select value={abschnitt} onChange={(e) => setAbschnitt(e.target.value)}>
+              {Array.from({ length: kurs?.abschnitte_anzahl ?? 0 }, (_, i) => (
+                <option key={i + 1} value={i + 1}>{abschnittName(kurs, i + 1)}</option>
+              ))}
+            </select>
           </label>
           {fehler && <p className="fehler">{fehler}</p>}
           <div className="row">

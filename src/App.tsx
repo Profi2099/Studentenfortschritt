@@ -35,7 +35,7 @@ function Haupt() {
     const err = k.error ?? s.error ?? e.error
     if (err) { setFehler(err.message); setLaden(false); return }
     setFehler('')
-    setKurse(k.data as Kurs[])
+    setKurse((k.data as Kurs[]).sort((a, b) => (a.reihenfolge ?? 100) - (b.reihenfolge ?? 100)))
     setStudenten(s.data as Student[])
     setEintraege((e.data as Eintrag[]).map((x) => ({ ...x, stunden: Number(x.stunden) })))
     setLaden(false)

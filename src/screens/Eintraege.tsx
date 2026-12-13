@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Eintrag, Kurs, Student } from '../types'
 import { supabase } from '../supabase'
 import { exportEintraege } from '../export'
-import { datumLang, neuesterZuerst, proStunde, roman, zahl } from '../util'
+import { abschnittName, datumLang, neuesterZuerst, proStunde, zahl } from '../util'
 
 interface Props { kurse: Kurs[]; studenten: Student[]; eintraege: Eintrag[]; reload: () => Promise<void> }
 
@@ -46,6 +46,7 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
         <tbody>
           {[...eintraege].sort(neuesterZuerst).map((e) => {
             const s = studenten.find((x) => x.id === e.student_id)
+            const k = kurse.find((x) => x.id === s?.kurs_id)
             const ed = edit === e.id
             return (
               <tr key={e.id}>
@@ -56,7 +57,13 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
                     <td className="r"><input value={h} onChange={(x) => setH(x.target.value)} /></td>
                     <td className="r"><input value={p} onChange={(x) => setP(x.target.value)} /></td>
                     <td className="r">–</td>
-                    <td className="r"><input value={a} onChange={(x) => setA(x.target.value)} /></td>
+                    <td className="r">
+                      <select value={a} onChange={(x) => setA(x.target.value)}>
+                        {Array.from({ length: k?.abschnitte_anzahl ?? 0 }, (_, i) => (
+                          <option key={i + 1} value={i + 1}>{abschnittName(k, i + 1)}</option>
+                        ))}
+                      </select>
+                    </td>
                     <td><button type="button" onClick={() => speichern(e)}>OK</button>{' '}
                       <button type="button" className="sek" onClick={() => setEdit(null)}>×</button></td>
                   </>
@@ -65,7 +72,7 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
                     <td className="r">{zahl(e.stunden)}</td>
                     <td className="r">{zahl(e.punkte, 0)}</td>
                     <td className="r">{zahl(proStunde(e))}</td>
-                    <td className="r">{roman(e.abschnitt)}</td>
+                    <td className="r">{abschnittName(k, e.abschnitt)}</td>
                     <td><button type="button" className="sek" onClick={() => start(e)}>Ändern</button></td>
                   </>
                 )}
