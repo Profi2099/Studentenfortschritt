@@ -88,7 +88,7 @@ function Haupt() {
             {screen === 'eingabe' && <Eingabe kurse={kurse} studenten={studenten} eintraege={eintraege} reload={reload} />}
             {screen === 'statistik' && <Statistik kurse={kurse} studenten={studenten} eintraege={eintraege} detail={detail} setDetail={setDetail} />}
             {screen === 'tafel' && <Tafel kurse={kurse} studenten={studenten} eintraege={eintraege} />}
-            {screen === 'neu' && <NeuerStudent kurse={kurse} reload={reload} fertig={() => setScreen('eingabe')} />}
+            {screen === 'neu' && <NeuerStudent kurse={kurse} studenten={studenten} eintraege={eintraege} reload={reload} fertig={() => setScreen('eingabe')} />}
             {screen === 'liste' && <Eintraege kurse={kurse} studenten={studenten} eintraege={eintraege} reload={reload} />}
           </>
         )}

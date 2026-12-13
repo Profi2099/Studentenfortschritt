@@ -1,4 +1,5 @@
-// Import der Fortschrittstafel aus tafel.json.local (nicht im Git). Mehrfach ausführbar.
+// Import einer Fortschrittstafel aus einer *.json.local (nicht im Git). Mehrfach ausführbar.
+// Aufruf: node supabase/import-tafel.mjs [datei] [erste Reihenfolge-Nummer]
 import { createClient } from '@supabase/supabase-js'
 import fs from 'node:fs'
 
@@ -8,12 +9,13 @@ const env = Object.fromEntries(lies('../.env.local').split(/\r?\n/).filter((l) =
 const sb = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY)
 const ok = (r) => { if (r.error) throw new Error(r.error.message); return r.data }
 
-const tafel = JSON.parse(lies('./tafel.json.local'))
+const tafel = JSON.parse(lies('./' + (process.argv[2] ?? 'tafel.json.local')))
+const start = Number(process.argv[3] ?? 1)
 const kurse = ok(await sb.from('kurse').select('*'))
 const studenten = ok(await sb.from('studenten').select('*'))
 
 for (const [i, [name, abschnitte, leute]] of tafel.entries()) {
-  const felder = { name, abschnitte, abschnitte_anzahl: abschnitte.length, reihenfolge: i + 1 }
+  const felder = { name, abschnitte, abschnitte_anzahl: abschnitte.length, reihenfolge: start + i }
   const alt = kurse.find((k) => k.name === name || (name === 'E-Meter-Kurs' && k.name === 'E-Meter kurs'))
   const kurs = ok(await (alt ? sb.from('kurse').update(felder).eq('id', alt.id) : sb.from('kurse').insert(felder)).select().single())
   for (const [student, datum, stand] of leute) {

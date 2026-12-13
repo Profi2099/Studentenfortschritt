@@ -11,22 +11,32 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
   const [h, setH] = useState('')
   const [p, setP] = useState('')
   const [a, setA] = useState('')
+  const [d, setD] = useState('')
+  const [loeschen, setLoeschen] = useState(false)
   const [fehler, setFehler] = useState('')
 
   function start(e: Eintrag) {
-    setEdit(e.id); setH(String(e.stunden).replace('.', ',')); setP(String(e.punkte)); setA(String(e.abschnitt)); setFehler('')
+    setEdit(e.id); setH(String(e.stunden).replace('.', ',')); setP(String(e.punkte)); setA(String(e.abschnitt)); setD(e.datum); setLoeschen(false); setFehler('')
   }
 
   async function speichern(e: Eintrag) {
     const k = kurse.find((x) => x.id === studenten.find((s) => s.id === e.student_id)?.kurs_id)
     const hv = Number(h.replace(',', '.')), pv = Number(p), av = Number(a)
+    if (!d) return setFehler('Datum fehlt.')
     if (!(hv > 0)) return setFehler('Stunden > 0.')
     if (!Number.isInteger(pv) || pv < 0) return setFehler('Punkte: ganze Zahl ≥ 0.')
     if (!Number.isInteger(av) || av < 1 || av > (k?.abschnitte_anzahl ?? 30)) return setFehler('Abschnitt ungültig.')
-    const { error } = await supabase.from('eintraege').update({ stunden: hv, punkte: pv, abschnitt: av }).eq('id', e.id)
+    const { error } = await supabase.from('eintraege').update({ datum: d, stunden: hv, punkte: pv, abschnitt: av }).eq('id', e.id)
     if (error) return setFehler(error.message)
     await reload()
     setEdit(null); setFehler('')
+  }
+
+  async function entfernen(e: Eintrag) {
+    const { error } = await supabase.from('eintraege').delete().eq('id', e.id)
+    if (error) return setFehler(error.message)
+    await reload()
+    setEdit(null); setLoeschen(false); setFehler('')
   }
 
   return (
@@ -50,7 +60,9 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
             const ed = edit === e.id
             return (
               <tr key={e.id}>
-                <td>{datumLang(e.datum)}</td>
+                <td>{ed
+                  ? <input type="date" className="datum" value={d} onChange={(x) => setD(x.target.value)} />
+                  : datumLang(e.datum)}</td>
                 <td>{s?.name}</td>
                 {ed ? (
                   <>
@@ -64,8 +76,21 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
                         ))}
                       </select>
                     </td>
-                    <td><button type="button" onClick={() => speichern(e)}>OK</button>{' '}
-                      <button type="button" className="sek" onClick={() => setEdit(null)}>×</button></td>
+                    <td>
+                      {loeschen ? (
+                        <>
+                          <span className="fehler">Eintrag löschen?</span>{' '}
+                          <button type="button" className="rot" onClick={() => entfernen(e)}>Ja, löschen</button>{' '}
+                          <button type="button" className="sek" onClick={() => setLoeschen(false)}>Nein</button>
+                        </>
+                      ) : (
+                        <>
+                          <button type="button" onClick={() => speichern(e)}>OK</button>{' '}
+                          <button type="button" className="sek" onClick={() => setEdit(null)}>Abbrechen</button>{' '}
+                          <button type="button" className="rot" onClick={() => setLoeschen(true)}>Löschen</button>
+                        </>
+                      )}
+                    </td>
                   </>
                 ) : (
                   <>

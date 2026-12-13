@@ -61,3 +61,10 @@ tbody tr:nth-child(even) { background: #eef2f9; }
 .tafel td.aktuell div { background: #f2b632; }
 .tafel + h2, section + section h2 { margin-top: 28px; }
 .liste select { width: 110px; font-size: 15px; padding: 4px; }
+button.rot { background: #b00020; color: #fff; }
+.liste input.datum { width: 160px; text-align: left; }
+.liste button { padding: 6px 10px; font-size: 14px; }
+.liste input { width: 70px; }
+.liste input.datum { width: 150px; }
+.liste td:last-child { white-space: nowrap; }
+.bisher { background: #fff; border: 1px solid #d5dcec; border-radius: 6px; padding: 10px 14px; }
