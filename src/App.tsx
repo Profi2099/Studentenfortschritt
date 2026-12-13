@@ -14,7 +14,13 @@ const TASTEN: Record<string, Screen> = { F5: 'statistik', F6: 'tafel', F7: 'neu'
 
 export default function App() {
   const [frei, setFrei] = useState(sessionStorage.getItem('sf_ok') === '1')
-  return frei ? <Haupt /> : <Passwort ok={() => setFrei(true)} />
+  return (
+    <>
+      {frei ? <Haupt /> : <Passwort ok={() => setFrei(true)} />}
+      {/* Versionsnummer ist auf jedem Bildschirm sichtbar */}
+      <span className="ver">v{APP_VERSION}</span>
+    </>
+  )
 }
 
 function Haupt() {
@@ -79,7 +85,6 @@ function Haupt() {
             <kbd>{t}</kbd> {l}
           </button>
         ))}
-        <span className="ver">v{APP_VERSION}</span>
       </nav>
       <main>
         {fehler && <p className="fehler">Datenbankfehler: {fehler}<br />Wurde supabase/schema.sql ausgeführt?</p>}
