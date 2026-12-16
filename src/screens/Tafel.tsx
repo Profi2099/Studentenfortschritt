@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Eintrag, Kurs, Student } from '../types'
 import { supabase } from '../supabase'
-import { abschnittName, aktuellerAbschnitt } from '../util'
+import { abschnittName, aktuellerAbschnitt, datumLang } from '../util'
 
 interface Props { kurse: Kurs[]; studenten: Student[]; eintraege: Eintrag[]; reload: () => Promise<void> }
 
@@ -49,6 +49,7 @@ export default function Tafel({ kurse, studenten, eintraege, reload }: Props) {
                       <td className="name">
                         <div className="zeile">
                           <b>{s.name}</b>
+                          {s.ziel_datum && <span className="ziel" title="Voraussichtlicher Abschluss">{datumLang(s.ziel_datum)}</span>}
                           {weg !== s.id && (
                             <button type="button" className="entf" title="Aus diesem Kurs löschen" onClick={() => setWeg(s.id)}>✕</button>
                           )}

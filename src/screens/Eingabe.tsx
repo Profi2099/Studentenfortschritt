@@ -34,6 +34,7 @@ export default function Eingabe({ kurse, studenten, eintraege, reload }: Props) 
     [student, eintraege],
   )
   const kurs = kurse.find((k) => k.id === student?.kurs_id)
+  const heuteSchon = meine.some((e) => e.datum === heute())
 
   // ESC (Formular oder Statistik-Anzeige) → zurück zur Namenssuche
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function Eingabe({ kurse, studenten, eintraege, reload }: Props) 
 
   async function speichern(ev: React.FormEvent) {
     ev.preventDefault()
-    if (!student || !kurs) return
+    if (!student || !kurs || heuteSchon) return
     const h = Number(stunden.replace(',', '.'))
     const p = Number(punkte)
     const a = Number(abschnitt)
@@ -153,8 +154,11 @@ export default function Eingabe({ kurse, studenten, eintraege, reload }: Props) 
             </select>
           </label>
           {fehler && <p className="fehler">{fehler}</p>}
+          {heuteSchon && (
+            <p className="fehler">Für heute ist in diesem Kurs schon eingetragen. Korrigieren unter F8.</p>
+          )}
           <div className="row">
-            <button type="submit" disabled={busy}>Speichern</button>
+            <button type="submit" disabled={busy || heuteSchon}>Speichern</button>
             <span className="hint">ESC – abbrechen</span>
           </div>
         </form>

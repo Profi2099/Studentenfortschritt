@@ -12,6 +12,7 @@ export interface Student {
   kurs_id: string
   start_datum?: string | null
   start_abschnitt?: number
+  ziel_datum?: string | null
   created_at: string
 }
 export interface Eintrag {

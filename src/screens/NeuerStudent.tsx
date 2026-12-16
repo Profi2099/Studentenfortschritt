@@ -8,6 +8,7 @@ interface Props { kurse: Kurs[]; studenten: Student[]; eintraege: Eintrag[]; rel
 export default function NeuerStudent({ kurse, studenten, eintraege, reload, fertig }: Props) {
   const [name, setName] = useState('')
   const [kursId, setKursId] = useState('')
+  const [ziel, setZiel] = useState('')
   const [kursName, setKursName] = useState('')
   const [anzahl, setAnzahl] = useState('10')
   const [namenText, setNamenText] = useState('')
@@ -27,6 +28,7 @@ export default function NeuerStudent({ kurse, studenten, eintraege, reload, fert
     if (belegt.has(kursId)) return setFehler('In diesem Kurs ist der Student schon eingetragen.')
     const { error } = await supabase.from('studenten').insert({
       name: bisher[0]?.name ?? name.trim(), kurs_id: kursId, start_datum: heute(),
+      ...(ziel && { ziel_datum: ziel }),
     })
     if (error) return setFehler(error.message)
     await reload()
@@ -80,6 +82,9 @@ export default function NeuerStudent({ kurse, studenten, eintraege, reload, fert
             <option value="">{kurse.length ? '– Kurs wählen –' : '– noch kein Kurs –'}</option>
             {kurse.filter((k) => !belegt.has(k.id)).map((k) => <option key={k.id} value={k.id}>{k.name} ({k.abschnitte_anzahl} Abschnitte)</option>)}
           </select>
+        </label>
+        <label>Voraussichtlicher Abschluss (freiwillig)
+          <input type="date" value={ziel} onChange={(e) => setZiel(e.target.value)} />
         </label>
         {fehler && <p className="fehler">{fehler}</p>}
         <button type="submit">Speichern</button>

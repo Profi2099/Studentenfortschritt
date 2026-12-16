@@ -27,21 +27,23 @@ function InfoBox({ active, payload }: TipProps) {
 }
 
 export default function StatChart({ eintraege, gross }: { eintraege: Eintrag[]; gross?: boolean }) {
-  const daten = letzte12(eintraege).map((e) => ({
+  const werte = letzte12(eintraege).map((e) => ({
     label: datumKurz(e.datum),
     punkte: e.punkte,
     pph: Math.round(proStunde(e) * 10) / 10,
     stunden: e.stunden,
   }))
-  const pAchse = achsenBereich(daten.map((d) => d.punkte))
-  const hAchse = achsenBereich(daten.map((d) => d.pph))
+  // Immer 12 Plätze: Einträge beginnen links, freie Plätze bleiben leer (nicht 0)
+  const daten = Array.from({ length: 12 }, (_, i) => ({ pos: i, ...(werte[i] ?? { label: '', punkte: null, pph: null, stunden: null }) }))
+  const pAchse = achsenBereich(werte.map((d) => d.punkte))
+  const hAchse = achsenBereich(werte.map((d) => d.pph))
   const fs = gross ? 18 : 11
 
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={daten} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="label" tick={{ fontSize: fs }} />
+        <XAxis dataKey="pos" tickFormatter={(i: number) => daten[i]?.label ?? ''} tick={{ fontSize: fs }} />
         <YAxis yAxisId="l" domain={pAchse.domain} ticks={pAchse.ticks} tick={{ fontSize: fs }} stroke="#1e3a8a" width={gross ? 70 : 40} />
         <YAxis yAxisId="r" orientation="right" domain={hAchse.domain} ticks={hAchse.ticks} tick={{ fontSize: fs }} stroke="#ea580c" width={gross ? 70 : 40} />
         <Tooltip content={<InfoBox />} />

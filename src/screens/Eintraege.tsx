@@ -51,6 +51,8 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
     if (!(hv > 0)) return setFehler('Stunden > 0.')
     if (!Number.isInteger(pv) || pv < 0) return setFehler('Punkte: ganze Zahl ≥ 0.')
     if (!Number.isInteger(av) || av < 1 || av > (k?.abschnitte_anzahl ?? 30)) return setFehler('Abschnitt ungültig.')
+    if (d !== e.datum && eintraege.some((x) => x.id !== e.id && x.student_id === e.student_id && x.datum === d))
+      return setFehler('Für diesen Tag gibt es schon einen Eintrag.')
     const { error } = await supabase.from('eintraege').update({ datum: d, stunden: hv, punkte: pv, abschnitt: av }).eq('id', e.id)
     if (error) return setFehler(error.message)
     await reload()

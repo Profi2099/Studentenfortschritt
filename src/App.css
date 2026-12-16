@@ -78,3 +78,6 @@ textarea { font: inherit; font-size: 18px; padding: 10px; border: 1px solid #b9c
 .liste th button.sortier { background: transparent; color: inherit; font: inherit; font-weight: 700; padding: 0; cursor: pointer; }
 .liste th button.sortier:hover { text-decoration: underline; }
 .sortier span { display: inline-block; width: 1em; font-size: 11px; }
+.zeile b { flex: 1; }
+.ziel { font-size: 12px; color: #6b7893; white-space: nowrap; }
+.tafel th.name, .tafel td.name { width: 270px; }

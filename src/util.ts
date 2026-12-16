@@ -1,6 +1,6 @@
 import type { Eintrag, Kurs, Student } from './types'
 
-export const APP_VERSION = '1.6.1'
+export const APP_VERSION = '1.7.0'
 
 const ROMAN: [number, string][] = [
   [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
