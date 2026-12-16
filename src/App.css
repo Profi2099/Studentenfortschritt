@@ -75,3 +75,6 @@ button.entf:hover { background: #b00020; color: #fff; }
 .frage button { padding: 4px 10px; font-size: 13px; }
 .tafel td.name.leer { font-weight: 400; }
 textarea { font: inherit; font-size: 18px; padding: 10px; border: 1px solid #b9c4dc; border-radius: 6px; width: 100%; resize: vertical; }
+.liste th button.sortier { background: transparent; color: inherit; font: inherit; font-weight: 700; padding: 0; cursor: pointer; }
+.liste th button.sortier:hover { text-decoration: underline; }
+.sortier span { display: inline-block; width: 1em; font-size: 11px; }

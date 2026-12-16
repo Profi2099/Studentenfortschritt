@@ -4,6 +4,12 @@ import { supabase } from '../supabase'
 import { exportEintraege } from '../export'
 import { abschnittName, datumLang, neuesterZuerst, proStunde, zahl } from '../util'
 
+type Spalte = 'datum' | 'student' | 'stunden' | 'punkte' | 'pro' | 'abschnitt'
+const SPALTEN: [Spalte, string, boolean][] = [
+  ['datum', 'Datum', false], ['student', 'Student', false], ['stunden', 'Stunden', true],
+  ['punkte', 'Punkte', true], ['pro', 'P/Std', true], ['abschnitt', 'Abschnitt', true],
+]
+
 interface Props { kurse: Kurs[]; studenten: Student[]; eintraege: Eintrag[]; reload: () => Promise<void> }
 
 export default function Eintraege({ kurse, studenten, eintraege, reload }: Props) {
@@ -14,6 +20,25 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
   const [d, setD] = useState('')
   const [loeschen, setLoeschen] = useState(false)
   const [fehler, setFehler] = useState('')
+  // Start wie bisher: neueste oben
+  const [sort, setSort] = useState<{ spalte: Spalte; auf: boolean }>({ spalte: 'datum', auf: false })
+
+  const nameVon = (e: Eintrag) => studenten.find((s) => s.id === e.student_id)?.name ?? ''
+
+  function vergleich(a: Eintrag, b: Eintrag): number {
+    switch (sort.spalte) {
+      case 'datum': return a.datum.localeCompare(b.datum) || a.created_at.localeCompare(b.created_at)
+      case 'student': return nameVon(a).localeCompare(nameVon(b), 'de')
+      case 'pro': return proStunde(a) - proStunde(b)
+      default: return a[sort.spalte] - b[sort.spalte]
+    }
+  }
+  // bei Gleichstand immer neueste oben
+  const sortiert = [...eintraege].sort((a, b) => (sort.auf ? 1 : -1) * vergleich(a, b) || neuesterZuerst(a, b))
+
+  // erster Klick: Namen A→Z, sonst größte/neueste oben; zweiter Klick dreht um
+  const klick = (spalte: Spalte) =>
+    setSort((s) => ({ spalte, auf: s.spalte === spalte ? !s.auf : spalte === 'student' }))
 
   function start(e: Eintrag) {
     setEdit(e.id); setH(String(e.stunden).replace('.', ',')); setP(String(e.punkte)); setA(String(e.abschnitt)); setD(e.datum); setLoeschen(false); setFehler('')
@@ -49,12 +74,19 @@ export default function Eintraege({ kurse, studenten, eintraege, reload }: Props
       <table className="liste">
         <thead>
           <tr>
-            <th>Datum</th><th>Student</th>
-            <th className="r">Stunden</th><th className="r">Punkte</th><th className="r">P/Std</th><th className="r">Abschnitt</th><th />
+            {SPALTEN.map(([spalte, titel, rechts]) => (
+              <th key={spalte} className={rechts ? 'r' : ''}
+                aria-sort={sort.spalte !== spalte ? 'none' : sort.auf ? 'ascending' : 'descending'}>
+                <button type="button" className="sortier" onClick={() => klick(spalte)}>
+                  {titel} <span>{sort.spalte === spalte ? (sort.auf ? '▲' : '▼') : ''}</span>
+                </button>
+              </th>
+            ))}
+            <th />
           </tr>
         </thead>
         <tbody>
-          {[...eintraege].sort(neuesterZuerst).map((e) => {
+          {sortiert.map((e) => {
             const s = studenten.find((x) => x.id === e.student_id)
             const k = kurse.find((x) => x.id === s?.kurs_id)
             const ed = edit === e.id
