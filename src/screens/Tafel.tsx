@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { Eintrag, Kurs, Student } from '../types'
 import { supabase } from '../supabase'
+import StudentBearbeiten from '../StudentBearbeiten'
+import KursBearbeiten from '../KursBearbeiten'
 import { abschnittName, aktuellerAbschnitt, datumLang } from '../util'
 
 interface Props { kurse: Kurs[]; studenten: Student[]; eintraege: Eintrag[]; reload: () => Promise<void> }
@@ -8,6 +10,9 @@ interface Props { kurse: Kurs[]; studenten: Student[]; eintraege: Eintrag[]; rel
 export default function Tafel({ kurse, studenten, eintraege, reload }: Props) {
   const [weg, setWeg] = useState<string | null>(null)
   const [fehler, setFehler] = useState('')
+  const [student, setStudent] = useState<Student | null>(null)
+  const [kursEdit, setKursEdit] = useState<Kurs | null>(null)
+  const kursVon = (s: Student) => kurse.find((k) => k.id === s.kurs_id)
 
   const anzahl = (id: string) => eintraege.filter((e) => e.student_id === id).length
 
@@ -33,7 +38,10 @@ export default function Tafel({ kurse, studenten, eintraege, reload }: Props) {
         const spalten = Array.from({ length: kurs.abschnitte_anzahl }, (_, i) => i + 1)
         return (
           <section key={kurs.id}>
-            <h2>{kurs.name}</h2>
+            <h2>
+              {kurs.name}
+              <button type="button" className="bearb" onClick={() => setKursEdit(kurs)}>Bearbeiten</button>
+            </h2>
             <table className="tafel">
               <thead>
                 <tr>
@@ -48,7 +56,7 @@ export default function Tafel({ kurse, studenten, eintraege, reload }: Props) {
                     <tr key={s.id}>
                       <td className="name">
                         <div className="zeile">
-                          <b>{s.name}</b>
+                          <button type="button" className="name-knopf" title="Daten bearbeiten" onClick={() => setStudent(s)}>{s.name}</button>
                           {s.ziel_datum && <span className="ziel" title="Voraussichtlicher Abschluss">{datumLang(s.ziel_datum)}</span>}
                           {weg !== s.id && (
                             <button type="button" className="entf" title="Aus diesem Kurs löschen" onClick={() => setWeg(s.id)}>✕</button>
@@ -77,6 +85,12 @@ export default function Tafel({ kurse, studenten, eintraege, reload }: Props) {
         )
       })}
       {!gruppen.length && <p className="leer">Noch keine Kurse.</p>}
+      {student && kursVon(student) && (
+        <StudentBearbeiten student={student} kurs={kursVon(student)!} studenten={studenten} eintraege={eintraege} reload={reload} zu={() => setStudent(null)} />
+      )}
+      {kursEdit && (
+        <KursBearbeiten kurs={kursEdit} studenten={studenten} eintraege={eintraege} reload={reload} zu={() => setKursEdit(null)} />
+      )}
     </div>
   )
 }
