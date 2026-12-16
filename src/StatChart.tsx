@@ -46,8 +46,8 @@ export default function StatChart({ eintraege, gross }: { eintraege: Eintrag[]; 
         <YAxis yAxisId="r" orientation="right" domain={hAchse.domain} ticks={hAchse.ticks} tick={{ fontSize: fs }} stroke="#ea580c" width={gross ? 70 : 40} />
         <Tooltip content={<InfoBox />} />
         {gross && <Legend wrapperStyle={{ fontSize: 18 }} />}
-        <Line yAxisId="l" type="linear" dataKey="punkte" name="Punkte" stroke="#1e3a8a" strokeWidth={gross ? 4 : 2} dot={{ r: gross ? 6 : 3 }} isAnimationActive={false} />
-        <Line yAxisId="r" type="linear" dataKey="pph" name="Punkte / Stunde" stroke="#ea580c" strokeWidth={gross ? 4 : 2} dot={{ r: gross ? 6 : 3 }} isAnimationActive={false} />
+        <Line yAxisId="l" type="linear" dataKey="punkte" name="Punkte" stroke="#1e3a8a" strokeWidth={gross ? 8 : 5} dot={{ r: gross ? 9 : 5 }} isAnimationActive={false} />
+        <Line yAxisId="r" type="linear" dataKey="pph" name="Punkte / Stunde" stroke="#ea580c" strokeWidth={gross ? 3 : 2} strokeDasharray={gross ? '12 8' : '6 4'} dot={{ r: gross ? 5 : 2.5, strokeDasharray: '0' }} isAnimationActive={false} />
       </LineChart>
     </ResponsiveContainer>
   )
